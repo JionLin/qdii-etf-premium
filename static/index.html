@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>QDII ETF 溢价监控</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <main class="page">
+    <header class="header">
+      <div>
+        <p class="brand">Johnny · QDII ETF</p>
+        <h1>场内溢价 / 折价</h1>
+        <p class="subtitle">相对实时 IOPV · Asia/Shanghai</p>
+      </div>
+      <div class="status-panel" id="statusPanel">
+        <div class="status-row">
+          <span class="label">市场状态</span>
+          <span class="value" id="marketStatus">加载中…</span>
+        </div>
+        <div class="status-row">
+          <span class="label">快照时间</span>
+          <span class="value" id="updatedAt">—</span>
+        </div>
+        <div class="status-row">
+          <span class="label">下次刷新</span>
+          <span class="value" id="nextRefreshAt">—</span>
+        </div>
+        <div class="status-row stale-row hidden" id="staleRow">
+          <span class="label">数据状态</span>
+          <span class="value stale-flag">陈旧（保留上次成功快照）</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="toolbar">
+      <label class="search">
+        <span>搜索</span>
+        <input id="searchInput" type="search" placeholder="代码或名称" autocomplete="off" />
+      </label>
+      <p class="hint" id="itemCount"></p>
+    </section>
+
+    <section class="table-wrap">
+      <table id="premiumTable">
+        <thead>
+          <tr>
+            <th data-key="code">代码</th>
+            <th data-key="name">名称</th>
+            <th data-key="price" class="num">最新价</th>
+            <th data-key="change_percent" class="num">涨跌幅%</th>
+            <th data-key="iopv" class="num">IOPV</th>
+            <th data-key="premium_percent" class="num sorted-desc">溢价率%</th>
+            <th data-key="turnover" class="num">成交额</th>
+            <th data-key="quote_time">行情时间</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="8" class="empty">正在加载…</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
