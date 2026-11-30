@@ -18,6 +18,7 @@ from app.market_hours import (
     is_a_share_continuous_trading,
     next_refresh_at,
 )
+from app.notify import NotifyService
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +41,13 @@ class SnapshotState:
 class SnapshotService:
     """按交易时段控制刷新的快照服务。"""
 
-    def __init__(self, fetch_func: FetchFunc | None = None) -> None:
+    def __init__(
+        self,
+        fetch_func: FetchFunc | None = None,
+        notify_service: NotifyService | None = None,
+    ) -> None:
         self._fetch_func = fetch_func or fetch_qdii_etf_quotes
+        self._notify_service = notify_service
         self._lock = threading.Lock()
         self._state = SnapshotState()
 
@@ -77,6 +83,7 @@ class SnapshotService:
 
     def _refresh_locked(self, current: datetime) -> None:
         market_open = is_a_share_continuous_trading(current)
+        refreshed_ok = False
         try:
             items = self._fetch_func()
             if not items:
@@ -85,6 +92,7 @@ class SnapshotService:
             self._state.updated_at = current
             self._state.stale = False
             self._state.last_error = None
+            refreshed_ok = True
             logger.info("snapshot refreshed with %s items", len(items))
         except Exception as exc:  # noqa: BLE001 - 保留旧快照
             self._state.stale = bool(self._state.items)
@@ -94,6 +102,11 @@ class SnapshotService:
             logger.warning("snapshot refresh failed: %s", exc)
         self._state.market_open = market_open
         self._state.next_refresh_at = next_refresh_at(current, self._state.updated_at)
+        if refreshed_ok and self._notify_service is not None:
+            try:
+                self._notify_service.maybe_notify(self._state.items, now=current)
+            except Exception as exc:  # noqa: BLE001 - 通知不得影响行情接口
+                logger.warning("notify hook failed: %s", exc)
 
     @staticmethod
     def _to_payload(state: SnapshotState) -> dict[str, Any]:

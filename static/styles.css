@@ -101,6 +101,58 @@ h1 {
   margin-bottom: 0.75rem;
 }
 
+.watchlist-panel {
+  margin-bottom: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.watchlist-head h2 {
+  margin: 0 0 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.watchlist-edit {
+  display: grid;
+  gap: 0.35rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+}
+
+.watchlist-edit textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--ink);
+  padding: 0.55rem 0.7rem;
+  font: inherit;
+  resize: vertical;
+}
+
+.watchlist-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.6rem;
+}
+
+.watchlist-actions button {
+  border: 1px solid var(--line);
+  background: rgba(212, 160, 23, 0.16);
+  color: var(--ink);
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.watchlist-actions button:hover {
+  background: rgba(212, 160, 23, 0.28);
+}
+
 .search {
   display: grid;
   gap: 0.35rem;

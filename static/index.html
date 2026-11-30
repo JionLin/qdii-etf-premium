@@ -42,6 +42,21 @@
       <p class="hint" id="itemCount"></p>
     </section>
 
+    <section class="watchlist-panel">
+      <div class="watchlist-head">
+        <h2>飞书通知自选</h2>
+        <p class="hint">留空 = 监控全部达标标的（溢价率 ≤ 3%）；填写后仅通知自选。</p>
+      </div>
+      <label class="watchlist-edit">
+        <span>ETF 代码（逗号 / 空格 / 换行分隔）</span>
+        <textarea id="watchlistInput" rows="2" placeholder="例如：513100 159920"></textarea>
+      </label>
+      <div class="watchlist-actions">
+        <button type="button" id="watchlistSaveBtn">保存自选</button>
+        <span class="hint" id="watchlistStatus"></span>
+      </div>
+    </section>
+
     <section class="table-wrap">
       <table id="premiumTable">
         <thead>

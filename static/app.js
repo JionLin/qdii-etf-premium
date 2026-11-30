@@ -14,6 +14,9 @@
     itemCount: document.getElementById("itemCount"),
     tableBody: document.getElementById("tableBody"),
     searchInput: document.getElementById("searchInput"),
+    watchlistInput: document.getElementById("watchlistInput"),
+    watchlistSaveBtn: document.getElementById("watchlistSaveBtn"),
+    watchlistStatus: document.getElementById("watchlistStatus"),
     headers: Array.from(document.querySelectorAll("#premiumTable th[data-key]")),
   };
 
@@ -162,7 +165,60 @@
     });
   });
 
+  function parseWatchlistInput(raw) {
+    return String(raw || "")
+      .split(/[\s,;，；]+/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+  }
+
+  async function loadWatchlist() {
+    try {
+      const response = await fetch("/api/watchlist");
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const payload = await response.json();
+      const codes = Array.isArray(payload.codes) ? payload.codes : [];
+      els.watchlistInput.value = codes.join(" ");
+      els.watchlistStatus.textContent = codes.length
+        ? `已配置 ${codes.length} 只自选`
+        : "未配置自选（将通知全部达标标的）";
+    } catch (err) {
+      els.watchlistStatus.textContent = `读取自选失败：${err.message}`;
+    }
+  }
+
+  async function saveWatchlist() {
+    const codes = parseWatchlistInput(els.watchlistInput.value);
+    els.watchlistSaveBtn.disabled = true;
+    els.watchlistStatus.textContent = "保存中…";
+    try {
+      const response = await fetch("/api/watchlist", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ codes }),
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const payload = await response.json();
+      const saved = Array.isArray(payload.codes) ? payload.codes : [];
+      els.watchlistInput.value = saved.join(" ");
+      els.watchlistStatus.textContent = saved.length
+        ? `已保存 ${saved.length} 只自选`
+        : "已清空自选（将通知全部达标标的）";
+    } catch (err) {
+      els.watchlistStatus.textContent = `保存失败：${err.message}`;
+    } finally {
+      els.watchlistSaveBtn.disabled = false;
+    }
+  }
+
+  els.watchlistSaveBtn.addEventListener("click", saveWatchlist);
+
   syncSortHeaders();
   loadData();
+  loadWatchlist();
   setInterval(loadData, 60_000);
 })();
